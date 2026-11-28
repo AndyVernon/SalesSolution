@@ -11,35 +11,37 @@ namespace SalesProcessing.Api.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.Sql("""
-                IF OBJECT_ID(N'[dbo].[DailySales]', N'U') IS NULL
-                BEGIN
-                    CREATE TABLE [dbo].[DailySales] (
-                        [Id] uniqueidentifier NOT NULL,
-                        [CustomerId] uniqueidentifier NOT NULL,
-                        [BranchId] uniqueidentifier NOT NULL,
-                        [Date] datetime2 NOT NULL,
-                        [Amount] decimal(18,2) NOT NULL,
-                        [UploadedDate] datetime2 NOT NULL,
-                        CONSTRAINT [PK_DailySales] PRIMARY KEY ([Id])
-                    );
-                END;
-                """);
+            migrationBuilder.CreateTable(
+                name: "DailySales",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    CustomerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    BranchId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    UploadedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DailySales", x => x.Id);
+                });
 
-            migrationBuilder.Sql("""
-                IF OBJECT_ID(N'[dbo].[WeeklySales]', N'U') IS NULL
-                BEGIN
-                    CREATE TABLE [dbo].[WeeklySales] (
-                        [Id] uniqueidentifier NOT NULL,
-                        [YearNumber] int NOT NULL,
-                        [WeekNumber] int NOT NULL,
-                        [CustomerId] uniqueidentifier NOT NULL,
-                        [BranchId] uniqueidentifier NOT NULL,
-                        [Amount] decimal(18,2) NOT NULL,
-                        CONSTRAINT [PK_WeeklySales] PRIMARY KEY ([Id])
-                    );
-                END;
-                """);
+            migrationBuilder.CreateTable(
+                name: "WeeklySales",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    YearNumber = table.Column<int>(type: "int", nullable: false),
+                    WeekNumber = table.Column<int>(type: "int", nullable: false),
+                    CustomerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    BranchId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_WeeklySales", x => x.Id);
+                });
         }
 
         /// <inheritdoc />

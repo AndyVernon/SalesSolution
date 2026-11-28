@@ -1,7 +1,7 @@
 ﻿using Sales.Contracts;
 using System.Text.Json;
-using Azure.Storage.Queues;
 using SalesSubmission.Api.Models;
+using Azure.Messaging.ServiceBus;
 
 namespace SalesSubmission.Api.Services
 {
@@ -12,12 +12,12 @@ namespace SalesSubmission.Api.Services
 
     public class SubmitSalesService : ISubmitSalesService
     {
-        private readonly QueueClient _queueClient;
+        private readonly ServiceBusSender _sender;
         private readonly ILogger<SubmitSalesService> _logger;
 
-        public SubmitSalesService(QueueClient queueClient, ILogger<SubmitSalesService> logger)
+        public SubmitSalesService(ServiceBusSender sender, ILogger<SubmitSalesService> logger)
         {
-            _queueClient = queueClient;
+            _sender = sender;
             _logger = logger;
         }
 
@@ -35,23 +35,25 @@ namespace SalesSubmission.Api.Services
                     SubmissionDate = DateTime.UtcNow
                 };
 
-                var message = JsonSerializer.Serialize(sale);
-                var result = await _queueClient.SendMessageAsync(message, cancellationToken: cancellationToken);
-                var resultStatus = result.GetRawResponse().Status;
+                var messageId = Guid.NewGuid().ToString();
+                var serviceBusMessage = new ServiceBusMessage(BinaryData.FromString(JsonSerializer.Serialize(sale)))
+                {
+                    MessageId = messageId
+                };
+                await _sender.SendMessageAsync(serviceBusMessage, cancellationToken: cancellationToken);
+                
                 _logger.LogInformation(
-                    "Queued sales submission. Status: {Status}, MessageId: {MessageId}, InsertedTime: {InsertedTime}",
-                    resultStatus,
-                    result.Value.MessageId,
-                    result.Value.InsertionTime);
+                    "Queued sales submission to Service Bus. MessageId: {MessageId}, InsertedTime: {InsertedTime}",
+                    messageId, DateTime.UtcNow);
 
                 return new BaseResponse
                 {
-                    MessageId = result.Value.MessageId
+                    MessageId = messageId
                 };  
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error submitting sales request to the queue.");
+                _logger.LogError(ex, "Error submitting sales request to the service bus.");
                 return new BaseResponse
                 {
                     MessageId = null

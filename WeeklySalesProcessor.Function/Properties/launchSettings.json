@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "WeeklySalesProcessor.Function": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7121"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker",
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
+      "containerRunArguments": "--init",
+      "httpPort": 31992,
+      "useSSL": false
+    }
+  }
+}

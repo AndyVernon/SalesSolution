@@ -3,4 +3,5 @@
   <Project Path="Sales.Contracts/Sales.Contracts.csproj" Id="aa1a74e1-da55-42dc-995d-c6268192832b" />
   <Project Path="SalesProcessing.Api/SalesProcessing.Api.csproj" />
   <Project Path="SalesSubmission.Api/SalesSubmission.Api.csproj" Id="2fdc4ff1-4e06-4d86-a12f-e8c4dd3ad51a" />
+  <Project Path="WeeklySalesProcessor.Function/WeeklySalesProcessor.Function.csproj" Id="6725e36b-4e4f-4a52-8d92-dabafe063006" />
 </Solution>
