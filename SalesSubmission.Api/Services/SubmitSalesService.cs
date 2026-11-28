@@ -23,42 +23,31 @@ namespace SalesSubmission.Api.Services
 
         public async Task<BaseResponse> SubmitSalesAsync(SalesRequest salesRequest, CancellationToken cancellationToken)
         {
-            try
+            var sale = new DailySalesDTO
             {
-                var sale = new DailySalesDTO
-                {
-                    Id = Guid.NewGuid(),
-                    SalesDate = salesRequest.Date,
-                    CustomerId = salesRequest.CustomerId,
-                    BranchId = salesRequest.BranchId,
-                    Amount = salesRequest.Amount,
-                    SubmissionDate = DateTime.UtcNow
-                };
+                Id = Guid.NewGuid(),
+                SalesDate = salesRequest.Date,
+                CustomerId = salesRequest.CustomerId,
+                BranchId = salesRequest.BranchId,
+                Amount = salesRequest.Amount,
+                SubmissionDate = DateTime.UtcNow
+            };
 
-                var messageId = Guid.NewGuid().ToString();
-                var serviceBusMessage = new ServiceBusMessage(BinaryData.FromString(JsonSerializer.Serialize(sale)))
-                {
-                    MessageId = messageId
-                };
-                await _sender.SendMessageAsync(serviceBusMessage, cancellationToken: cancellationToken);
+            var messageId = Guid.NewGuid().ToString();
+            var serviceBusMessage = new ServiceBusMessage(BinaryData.FromString(JsonSerializer.Serialize(sale)))
+            {
+                MessageId = messageId
+            };
+            await _sender.SendMessageAsync(serviceBusMessage, cancellationToken: cancellationToken);
                 
-                _logger.LogInformation(
-                    "Queued sales submission to Service Bus. MessageId: {MessageId}, InsertedTime: {InsertedTime}",
-                    messageId, DateTime.UtcNow);
+            _logger.LogInformation(
+                "Queued sales submission to Service Bus. MessageId: {MessageId}, InsertedTime: {InsertedTime}",
+                messageId, DateTime.UtcNow);
 
-                return new BaseResponse
-                {
-                    MessageId = messageId
-                };  
-            }
-            catch (Exception ex)
+            return new BaseResponse
             {
-                _logger.LogError(ex, "Error submitting sales request to the service bus.");
-                return new BaseResponse
-                {
-                    MessageId = null
-                };
-            }
+                MessageId = messageId
+            };  
         }
     }
 }
