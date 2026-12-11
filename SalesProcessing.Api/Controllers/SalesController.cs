@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Sales.Contracts;
-using SalesProcessing.Api.Context;
-using System.Globalization;
+using SalesProcessing.Api.Services;
 
 namespace SalesProcessing.Api.Controllers
 {
@@ -10,33 +8,50 @@ namespace SalesProcessing.Api.Controllers
     [ApiController]
     public class SalesController : ControllerBase
     {
-        private readonly SalesDbContext _context;
+        private readonly ISalesService _salesService;
         private readonly ILogger<SalesController> _logger;
 
-        public SalesController(SalesDbContext context, ILogger<SalesController> logger)
+        public SalesController(ISalesService salesService, ILogger<SalesController> logger)
         {
-            _context = context;
+            _salesService = salesService;
             _logger = logger;
+        }
+
+        public async Task<ActionResult<DailySalesResponse>> DailySales(
+            [FromBody] DailySalesRequest request,
+            CancellationToken cancellationToken)
+        {
+            var dailySales = await _salesService.GetDailySalesAsync(
+                request.CustomerId,
+                request.BranchId,
+                request.StartDate,
+                request.EndDate,
+                cancellationToken);
+
+            var response = new DailySalesResponse
+            {
+                CustomerId = request.CustomerId,
+                BranchId = request.BranchId,
+                StartDate = request.StartDate,
+                EndDate = request.EndDate,
+                SalesRecords = dailySales.Select(sale => new DailySalesRecord
+                {
+                    Id = sale.Id,
+                    SalesDate = sale.Date,
+                    Amount = sale.Amount
+                }).ToList()
+            };
+            return Ok(response);
         }
 
         [HttpPost]
         [Route("dailysales")]
-        public async Task<IActionResult> DailySales(DailySalesDTO dailySales)
+        public async Task<IActionResult> DailySales(DailySalesDTO dailySales, CancellationToken cancellationToken)
         {
             try
             {
-                var dailySalesEntity = new DailySales
-                {
-                    Id = dailySales.Id, 
-                    CustomerId = dailySales.CustomerId,
-                    BranchId = dailySales.BranchId,
-                    Date = dailySales.SalesDate,
-                    Amount = dailySales.Amount,
-                    UploadedDate = dailySales.SubmissionDate
-                };
-                _context.DailySales.Add(dailySalesEntity);
-                await _context.SaveChangesAsync();
-                _logger.LogInformation("Daily sales record added successfully with Id: {Id}", dailySalesEntity.Id);
+                await _salesService.AddDailySalesAsync(dailySales, cancellationToken);
+                _logger.LogInformation("Daily sales record added successfully with Id: {Id}", dailySales.Id);
                 return StatusCode(StatusCodes.Status201Created);
             }
             catch (Exception ex)
@@ -48,37 +63,11 @@ namespace SalesProcessing.Api.Controllers
 
         [HttpPost]
         [Route("weeklysales")]
-        public async Task<IActionResult> WeeklySales(DailySalesDTO dailySales)
+        public async Task<IActionResult> WeeklySales(DailySalesDTO dailySales, CancellationToken cancellationToken)
         {
             try
             {
-                var yearNumber = ISOWeek.GetYear(dailySales.SalesDate);
-                var weekNumber = ISOWeek.GetWeekOfYear(dailySales.SalesDate);
-                var weeklySalesEntity = await _context.WeeklySales.FirstOrDefaultAsync(sale =>
-                    sale.CustomerId == dailySales.CustomerId &&
-                    sale.BranchId == dailySales.BranchId &&
-                    sale.YearNumber == yearNumber &&
-                    sale.WeekNumber == weekNumber);
-
-                if (weeklySalesEntity is null)
-                {
-                    weeklySalesEntity = new WeeklySales
-                    {
-                        Id = dailySales.Id,
-                        YearNumber = yearNumber,
-                        WeekNumber = weekNumber,
-                        CustomerId = dailySales.CustomerId,
-                        BranchId = dailySales.BranchId,
-                        Amount = dailySales.Amount
-                    };
-                    _context.WeeklySales.Add(weeklySalesEntity);
-                }
-                else
-                {
-                    weeklySalesEntity.Amount += dailySales.Amount;
-                }
-
-                await _context.SaveChangesAsync();
+                var weeklySalesEntity = await _salesService.UpsertWeeklySalesAsync(dailySales, cancellationToken);
                 _logger.LogInformation("Weekly sales record added or updated successfully with Id: {Id}", weeklySalesEntity.Id);
                 return StatusCode(StatusCodes.Status201Created);
             }

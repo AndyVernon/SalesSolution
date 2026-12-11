@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SalesProcessing.Api.Context;
+using SalesProcessing.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<SalesDbContext>(options => 
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("SalesDatabase")));
+builder.Services.AddScoped<ISalesService, SalesService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
