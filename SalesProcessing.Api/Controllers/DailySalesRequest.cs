@@ -1,10 +1,16 @@
-﻿namespace SalesProcessing.Api.Controllers
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace SalesProcessing.Api.Controllers
 {
     public class DailySalesRequest
     {
-        public Guid CustomerId { get; internal set; }
-        public Guid BranchId { get; internal set; }
-        public DateTime StartDate { get; internal set; }
-        public DateTime EndDate { get; internal set; }
+        [Required]
+        public Guid CustomerId { get; set; }
+        [Required]
+        public Guid BranchId { get; set; }
+        [Required]
+        public DateTime StartDate { get; set; }
+        [Required]
+        public DateTime EndDate { get; set; }
     }
 }

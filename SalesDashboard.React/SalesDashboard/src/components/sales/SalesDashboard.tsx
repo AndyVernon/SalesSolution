@@ -7,6 +7,7 @@ import {
 import DailySales from './daily/DailySales'
 import WeeklySales from './weekly/WeeklySales'
 import DatePicker from '../shared/DatePicker'
+import DropDownPicker from '../shared/DropDownPicker'
 import { getIsoWeek } from '../../utils/isoWeek'
 
 type SalesView = 'daily' | 'weekly'
@@ -25,6 +26,8 @@ type SalesLoadState =
 
 function SalesDashboard() {
   const [salesView, setSalesView] = useState<SalesView>('daily')
+  const [customerId, setCustomerId] = useState<string | null>(null)
+  const [branchId, setBranchId] = useState<string | null>(null)
   const [selectedDate, setSelectedDate] = useState(() => {
     const today = new Date()
     const month = String(today.getMonth() + 1).padStart(2, '0')
@@ -118,6 +121,18 @@ function SalesDashboard() {
           Weekly
         </label>
       </fieldset>
+      <DropDownPicker<string>
+        label="Customer"
+        endpoint="/reference/customers"
+        value={customerId}
+        onChange={setCustomerId}
+      />
+      <DropDownPicker<string>
+        label="Branch"
+        endpoint="/reference/branches"
+        value={branchId}
+        onChange={setBranchId}
+      />
       <DatePicker value={selectedDate} onChange={setSelectedDate} />
       {!selectedDate && <p role="status">Select a date</p>}
       {selectedDate && !currentSalesLoad && (
