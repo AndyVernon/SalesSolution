@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Sales.Contracts;
 
 namespace SalesProcessing.Api.Context
 {
@@ -10,6 +11,8 @@ namespace SalesProcessing.Api.Context
 
         public DbSet<DailySales> DailySales { get; set; }
         public DbSet<WeeklySales> WeeklySales { get; set; }
+        public DbSet<CustomerReference> Customers { get; set; }
+        public DbSet<BranchReference> Branches { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

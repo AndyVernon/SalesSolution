@@ -22,7 +22,37 @@ namespace SalesProcessing.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("SalesProcessing.Api.DailySales", b =>
+            modelBuilder.Entity("Sales.Contracts.BranchReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Branches");
+                });
+
+            modelBuilder.Entity("Sales.Contracts.CustomerReference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Customers");
+                });
+
+            modelBuilder.Entity("Sales.Contracts.DailySales", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -49,7 +79,7 @@ namespace SalesProcessing.Api.Migrations
                     b.ToTable("DailySales");
                 });
 
-            modelBuilder.Entity("SalesProcessing.Api.WeeklySales", b =>
+            modelBuilder.Entity("Sales.Contracts.WeeklySales", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()

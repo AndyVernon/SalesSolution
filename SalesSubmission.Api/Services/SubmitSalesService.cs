@@ -2,6 +2,7 @@
 using System.Text.Json;
 using SalesSubmission.Api.Models;
 using Azure.Messaging.ServiceBus;
+using Sales.Contracts.DTO;
 
 namespace SalesSubmission.Api.Services
 {

@@ -1,12 +1,12 @@
-namespace SalesProcessing.Api
+﻿namespace Sales.Contracts
 {
-    public class WeeklySales
+    public class DailySales
     {
         public Guid Id { get; set; }
-        public int YearNumber { get; set; }
-        public int WeekNumber { get; set; }
         public Guid CustomerId { get; set; }
         public Guid BranchId { get; set; }
+        public DateTime Date { get; set; }
         public decimal Amount { get; set; }
+        public DateTime UploadedDate { get; set; }
     }
 }

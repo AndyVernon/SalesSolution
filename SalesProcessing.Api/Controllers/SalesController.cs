@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Sales.Contracts;
-using SalesProcessing.Api.Services;
+using Sales.Contracts.DTO;
+using SalesProcessing.Api.Interfaces;
+using SalesProcessing.Api.Models;
 
 namespace SalesProcessing.Api.Controllers
 {
@@ -17,6 +18,8 @@ namespace SalesProcessing.Api.Controllers
             _logger = logger;
         }
 
+        [HttpGet]
+        [Route("dailysales")]
         public async Task<ActionResult<DailySalesResponse>> DailySales(
             [FromBody] DailySalesRequest request,
             CancellationToken cancellationToken)

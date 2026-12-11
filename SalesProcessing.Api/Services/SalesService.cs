@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Sales.Contracts;
+using Sales.Contracts.DTO;
 using SalesProcessing.Api.Context;
+using SalesProcessing.Api.Interfaces;
 using System.Globalization;
 
 namespace SalesProcessing.Api.Services
@@ -13,23 +16,31 @@ namespace SalesProcessing.Api.Services
             _context = context;
         }
 
-        public Task<List<DailySales>> GetDailySalesAsync(
+        public async Task<List<DailySales>> GetDailySalesAsync(
             Guid customerId,
             Guid branchId,
             DateTime startDate,
             DateTime endDate,
             CancellationToken cancellationToken = default)
         {
-            return _context.DailySales
+            var dailySales = await _context.DailySales
                 .Where(sale => sale.CustomerId == customerId &&
                                sale.BranchId == branchId &&
                                sale.Date >= startDate &&
                                sale.Date <= endDate)
                 .ToListAsync(cancellationToken);
+
+            if (dailySales == null)
+            {
+                throw new Exception("No daily sales records found for the specified criteria.");
+            }
+
+            return MapToDailySales(dailySales);
         }
 
+
         public async Task AddDailySalesAsync(
-            Sales.Contracts.DailySalesDTO dailySales,
+            DailySalesDTO dailySales,
             CancellationToken cancellationToken = default)
         {
             var dailySalesEntity = new DailySales
@@ -47,7 +58,7 @@ namespace SalesProcessing.Api.Services
         }
 
         public async Task<WeeklySales> UpsertWeeklySalesAsync(
-            Sales.Contracts.DailySalesDTO dailySales,
+            DailySalesDTO dailySales,
             CancellationToken cancellationToken = default)
         {
             var yearNumber = ISOWeek.GetYear(dailySales.SalesDate);
@@ -80,5 +91,24 @@ namespace SalesProcessing.Api.Services
             await _context.SaveChangesAsync(cancellationToken);
             return weeklySalesEntity;
         }
+
+        private static List<DailySales> MapToDailySales(List<Sales.Contracts.DailySales> dailySales)
+        {
+            List<DailySales> mappedSales = [];
+            foreach (var sale in dailySales)
+            {
+                mappedSales.Add(new DailySales
+                {
+                    Id = sale.Id,
+                    CustomerId = sale.CustomerId,
+                    BranchId = sale.BranchId,
+                    Date = sale.Date,
+                    Amount = sale.Amount,
+                    UploadedDate = sale.UploadedDate
+                });
+            }
+            return mappedSales;
+        }
+
     }
 }

@@ -1,4 +1,7 @@
-namespace SalesProcessing.Api.Services
+using Sales.Contracts;
+using Sales.Contracts.DTO;
+
+namespace SalesProcessing.Api.Interfaces
 {
     public interface ISalesService
     {
@@ -10,11 +13,11 @@ namespace SalesProcessing.Api.Services
             CancellationToken cancellationToken = default);
 
         Task AddDailySalesAsync(
-            Sales.Contracts.DailySalesDTO dailySales,
+            DailySalesDTO dailySales,
             CancellationToken cancellationToken = default);
 
         Task<WeeklySales> UpsertWeeklySalesAsync(
-            Sales.Contracts.DailySalesDTO dailySales,
+            DailySalesDTO dailySales,
             CancellationToken cancellationToken = default);
     }
 }

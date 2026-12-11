@@ -1,4 +1,4 @@
-﻿namespace SalesProcessing.Api.Controllers
+﻿namespace SalesProcessing.Api.Models
 {
     public class DailySalesRecord
     {
