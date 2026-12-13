@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Sales.Contracts;
 using SalesProcessing.Api.Context;
 using SalesProcessing.Api.Interfaces;
 using SalesProcessing.Api.Models;
@@ -12,6 +13,54 @@ namespace SalesProcessing.Api.Services
         public ReferenceService(SalesDbContext context)
         {
             _context = context;
+        }
+
+        public async Task<BranchReference> AddBranch(string branchName, Guid customerId)
+        {
+            var current = await _context.Branches.FirstOrDefaultAsync(b => b.Name == branchName && b.CustomerId == customerId);
+            if (current != null)
+                throw new InvalidOperationException("Branch already exists.");
+
+            var customer = await _context.Customers.FindAsync(customerId);
+            if (customer == null)
+                throw new InvalidOperationException("Customer not found.");
+
+            var branch = new BranchReference
+            {
+                Id = Guid.NewGuid(),
+                Name = branchName,
+                CustomerId = customerId,
+                Customer = customer
+            };
+
+            _context.Branches.Add(branch);
+            await _context.SaveChangesAsync();
+
+            return branch;
+        }
+
+        public async Task<CustomerReference> AddCustomer(string customerName)
+        {
+            if (string.IsNullOrWhiteSpace(customerName))
+                throw new ArgumentException("Customer name cannot be null or whitespace.", nameof(customerName));
+
+            var current = _context.Customers.FirstOrDefault(c => c.Name == customerName);
+            if (current != null)
+                throw new InvalidOperationException("Customer already exists.");
+
+            var customer = new CustomerReference
+            {
+                Id = Guid.NewGuid(),
+                Name = customerName
+            };
+            _context.Customers.Add(customer);
+            await _context.SaveChangesAsync();
+            return customer;
+        }
+
+        public async Task<BranchReference?> GetBranchByIdAsync(Guid id)
+        {
+            return await _context.Branches.FindAsync(id);
         }
 
         public async Task<DropDownResponse> GetBranchesAsync(CancellationToken cancellationToken = default)
@@ -28,6 +77,11 @@ namespace SalesProcessing.Api.Services
                     Text = branch.Name
                 }).ToList()
             };
+        }
+
+        public async Task<CustomerReference?> GetCustomerByIdAsync(Guid id)
+        {
+            return await _context.Customers.FindAsync(id);
         }
 
         public async Task<DropDownResponse> GetCustomersAsync(CancellationToken cancellationToken = default)
