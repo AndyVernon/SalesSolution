@@ -1,8 +1,13 @@
 <Solution>
-  <Project Path="DailySalesProcessor.Function/DailySalesProcessor.Function.csproj" Id="3a97d8dd-f979-49de-ac7e-21a3f4732671" />
-  <Project Path="Sales.Contracts/Sales.Contracts.csproj" Id="aa1a74e1-da55-42dc-995d-c6268192832b" />
+  <Project Path="DailySalesProcessor.Function/DailySalesProcessor.Function.csproj" />
+  <Project Path="Sales.Contracts/Sales.Contracts.csproj" />
   <Project Path="SalesProcessing.Api/SalesProcessing.Api.csproj" />
-  <Project Path="SalesSolution.Tests/SalesSolution.Tests.csproj" />
-  <Project Path="SalesSubmission.Api/SalesSubmission.Api.csproj" Id="2fdc4ff1-4e06-4d86-a12f-e8c4dd3ad51a" />
-  <Project Path="WeeklySalesProcessor.Function/WeeklySalesProcessor.Function.csproj" Id="6725e36b-4e4f-4a52-8d92-dabafe063006" />
+  <Project Path="SalesSubmission.Api/SalesSubmission.Api.csproj" />
+  <Project Path="WeeklySalesProcessor.Function/WeeklySalesProcessor.Function.csproj" />
+  <Project Path="Tests/SalesSolution.Tests/SalesSolution.Tests.csproj" />
+  <Project Path="Tests/SalesProcessing.Api.Tests/SalesProcessing.Api.Tests.csproj" />
+  <Project Path="Tests/SalesSubmission.Api.Tests/SalesSubmission.Api.Tests.csproj" />
+  <Project Path="Tests/DailySalesProcessor.Function.Tests/DailySalesProcessor.Function.Tests.csproj" />
+  <Project Path="Tests/WeeklySalesProcessor.Function.Tests/WeeklySalesProcessor.Function.Tests.csproj" />
+  <Project Path="Tests/Sales.Contracts.Tests/Sales.Contracts.Tests.csproj" />
 </Solution>

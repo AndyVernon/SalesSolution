@@ -16,8 +16,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SalesProcessing.Api\SalesProcessing.Api.csproj" />
-    <ProjectReference Include="..\SalesSubmission.Api\SalesSubmission.Api.csproj" />
+    <ProjectReference Include="..\..\SalesProcessing.Api\SalesProcessing.Api.csproj" />
+    <ProjectReference Include="..\..\SalesSubmission.Api\SalesSubmission.Api.csproj" />
   </ItemGroup>
 
 </Project>
