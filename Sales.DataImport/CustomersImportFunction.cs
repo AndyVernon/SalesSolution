@@ -6,17 +6,19 @@ namespace Sales.DataImport;
 public class CustomersImportFunction
 {
     private readonly ILogger<CustomersImportFunction> _logger;
+    private readonly IReferenceImportService _importService;
 
-    public CustomersImportFunction(ILogger<CustomersImportFunction> logger)
+    public CustomersImportFunction(ILogger<CustomersImportFunction> logger, IReferenceImportService importService)
     {
         _logger = logger;
+        _importService = importService;
     }
 
     [Function(nameof(CustomersImportFunction))]
     public async Task Run([BlobTrigger("import-customers/{name}", Connection = "StorageConnection")] Stream stream, string name)
     {
-        using var blobStreamReader = new StreamReader(stream);
-        var content = await blobStreamReader.ReadToEndAsync();
-        _logger.LogInformation("C# Blob trigger function Processed blob\n Name: {name} \n Data: {content}", name, content);
+        var rows = ReferenceImportFileReader.ReadRows(stream, name);
+        await _importService.ImportCustomersAsync(rows);
+        _logger.LogInformation("Processed {RowCount} rows from customer import file {Name}.", rows.Count, name);
     }
 }

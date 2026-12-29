@@ -6,17 +6,19 @@ namespace Sales.DataImport;
 public class BranchesImportFunction
 {
     private readonly ILogger<BranchesImportFunction> _logger;
+    private readonly IReferenceImportService _importService;
 
-    public BranchesImportFunction(ILogger<BranchesImportFunction> logger)
+    public BranchesImportFunction(ILogger<BranchesImportFunction> logger, IReferenceImportService importService)
     {
         _logger = logger;
+        _importService = importService;
     }
 
     [Function(nameof(BranchesImportFunction))]
     public async Task Run([BlobTrigger("branches/{name}", Connection = "")] Stream stream, string name)
     {
-        using var blobStreamReader = new StreamReader(stream);
-        var content = await blobStreamReader.ReadToEndAsync();
-        _logger.LogInformation("C# Blob trigger function Processed blob\n Name: {name} \n Data: {content}", name, content);
+        var rows = ReferenceImportFileReader.ReadRows(stream, name);
+        await _importService.ImportBranchesAsync(rows);
+        _logger.LogInformation("Processed {RowCount} rows from branch import file {Name}.", rows.Count, name);
     }
 }
