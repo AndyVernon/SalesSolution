@@ -1,10 +1,12 @@
 <Solution>
   <Project Path="DailySalesProcessor.Function/DailySalesProcessor.Function.csproj" />
   <Project Path="Sales.Contracts/Sales.Contracts.csproj" />
+  <Project Path="Sales.DataImport/Sales.DataImport.csproj" Id="f37230af-7cf4-48b7-9246-eaa23c3836a0" />
   <Project Path="SalesProcessing.Api/SalesProcessing.Api.csproj" />
   <Project Path="SalesSubmission.Api/SalesSubmission.Api.csproj" />
   <Project Path="WeeklySalesProcessor.Function/WeeklySalesProcessor.Function.csproj" />
   <Project Path="Tests/SalesSolution.Tests/SalesSolution.Tests.csproj" />
+  <Project Path="Tests/Sales.DataImport.Tests/Sales.DataImport.Tests.csproj" />
   <Project Path="Tests/SalesProcessing.Api.Tests/SalesProcessing.Api.Tests.csproj" />
   <Project Path="Tests/SalesSubmission.Api.Tests/SalesSubmission.Api.Tests.csproj" />
   <Project Path="Tests/DailySalesProcessor.Function.Tests/DailySalesProcessor.Function.Tests.csproj" />

@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "Sales.DataImport": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7231"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker",
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
+      "containerRunArguments": "--init",
+      "httpPort": 33054,
+      "useSSL": false
+    }
+  }
+}
