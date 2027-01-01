@@ -15,7 +15,7 @@ public class BranchesImportFunction
     }
 
     [Function(nameof(BranchesImportFunction))]
-    public async Task Run([BlobTrigger("branches/{name}", Connection = "")] Stream stream, string name)
+    public async Task Run([BlobTrigger("import-branches/{name}", Connection = "StorageConnection")] Stream stream, string name)
     {
         var rows = ReferenceImportFileReader.ReadRows(stream, name);
         await _importService.ImportBranchesAsync(rows);

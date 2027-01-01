@@ -1,7 +1,6 @@
 using System.Text;
 using ClosedXML.Excel;
 using Microsoft.Extensions.Logging.Abstractions;
-using Sales.DataImport;
 
 namespace Sales.DataImport.Tests;
 
@@ -14,9 +13,11 @@ public class ReferenceImportFunctionTests
         const string csv = "Name,OldReference\r\nNorth,customer-1\r\n\"South, Inc.\",customer-2\r\n";
         await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
         var importService = new StubReferenceImportService();
+        var customerImportArchive = new StubCustomerImportArchive();
         var function = new CustomersImportFunction(
             NullLogger<CustomersImportFunction>.Instance,
-            importService);
+            importService,
+            customerImportArchive);
 
         await function.Run(stream, "customers.csv");
 
@@ -58,9 +59,11 @@ public class ReferenceImportFunctionTests
     {
         await using var stream = new MemoryStream(Encoding.UTF8.GetBytes("Name\r\nNorth\r\n"));
         var importService = new StubReferenceImportService();
+        var customerImportArchive = new StubCustomerImportArchive();
         var function = new CustomersImportFunction(
             NullLogger<CustomersImportFunction>.Instance,
-            importService);
+            importService,
+            customerImportArchive);
 
         await Assert.ThrowsExactlyAsync<NotSupportedException>(
             () => function.Run(stream, "customers.json"));
@@ -90,4 +93,13 @@ public class ReferenceImportFunctionTests
             return Task.CompletedTask;
         }
     }
+
+    private sealed class StubCustomerImportArchive : ICustomerImportArchive
+    {
+        public Task MoveToProcessedAsync(string name, CancellationToken cancellationToken = default)
+        {
+            return Task.CompletedTask;
+        }
+    }
 }
+
